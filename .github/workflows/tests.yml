@@ -17,5 +17,9 @@ jobs:
         run: node test/scorer.test.js
       - name: 역방향 시험 (규칙을 어긋나게 바꾸면 잡히는지)
         run: node test/selftest_mutations.js
+      - name: 재실행 일치 + 예제 데이터 점검
+        run: node verify_rerun.js
+      - name: 역방향 시험 (그 확인이 어긋남을 잡는지)
+        run: node test/selftest_rerun.js
       - name: 데모 실행
         run: node examples/demo.js
