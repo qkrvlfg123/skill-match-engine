@@ -124,6 +124,97 @@ function requireFresh(file) {
 }
 
 // ── 재실행 비교 ────────────────────────────────────────────────────
+// ------------------------------------------------------- 이 검사의 역방향 시험
+// 왜 필요한지: 이 검사가 '확인됨' 이라고 적는 것만 봐서는 판정이 실제로 작동하는지
+// 알 수 없다. 2026-12-06 에 파이썬 저장소 7개에서, 대조 도구가 두 번 똑같이 실패해도
+// 통과로 적히는 구멍이 드러났다. 이 파일은 그 구멍이 없지만(146행), 그 사실을 지키는
+// 시험이 없었다.
+// 대조(변조하지 않은 상태가 통과하는지)는 CI 가 이미 verify_rerun.js 를 그냥 돌리므로
+// 그 실행이 맡는다. 여기서는 변조한 쪽만 돌린다.
+
+function selftestCopy(dst) {
+  const out = execFileSync("git", ["-C", ROOT, "ls-files"], { encoding: "utf8" });
+  for (const rel of out.split(String.fromCharCode(10))) {
+    if (!rel) continue;
+    const src = path.join(ROOT, rel);
+    if (!fs.existsSync(src) || !fs.statSync(src).isFile()) continue;
+    const tgt = path.join(dst, rel);
+    fs.mkdirSync(path.dirname(tgt), { recursive: true });
+    fs.copyFileSync(src, tgt);
+  }
+}
+
+function selftest() {
+  const NLC = String.fromCharCode(10);
+  const cases = [
+    {
+      name: "J01 스크립트가 0 이 아닌 코드로 끝남",
+      expect: "실패(코드 3)",
+      mutate: function (d) {
+        fs.writeFileSync(path.join(d, "examples", "demo.js"), "process.exit(3);" + NLC);
+        return "examples/demo.js 를 종료 코드 3 으로 끝나게 바꿈";
+      },
+    },
+    {
+      name: "J02 출력이 조건에 따라 달라짐",
+      expect: "두 조건의 출력이 다름",
+      mutate: function (d) {
+        fs.writeFileSync(path.join(d, "test", "scorer.test.js"),
+          "console.log('TZ', process.env.TZ, 'LANG', process.env.LANG);" + NLC);
+        return "test/scorer.test.js 가 TZ·LANG 을 찍고 끝나게 바꿈";
+      },
+    },
+    {
+      name: "J03 예제 공고에 빈 항목이 생김",
+      expect: "예제 공고에 빈 항목",
+      mutate: function (d) {
+        const p = path.join(d, "examples", "sample_jobs.js");
+        let s = fs.readFileSync(p, "utf8");
+        s = s.replace(/title:\s*"[^"]*"/, 'title: ""');
+        fs.writeFileSync(p, s);
+        return "examples/sample_jobs.js 의 title 하나를 빈 값으로 바꿈";
+      },
+    },
+  ];
+
+  const results = [];
+  for (const c of cases) {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), "sme_selftest_"));
+    let what = "";
+    try {
+      selftestCopy(d);
+      what = c.mutate(d);
+      let code = 0;
+      let out = "";
+      try {
+        out = execFileSync(process.execPath, [path.join(d, "verify_rerun.js")],
+          { cwd: d, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+      } catch (e) {
+        code = e.status === undefined ? 1 : e.status;
+        out = (e.stdout || "") + (e.stderr || "");
+      }
+      const said = out.indexOf(c.expect) !== -1;
+      const ok = code !== 0 && said;
+      let why = "종료 코드 " + code + " · " + what;
+      if (!said) why += ', 기대 문구 "' + c.expect + '" 가 출력에 없음';
+      results.push({ name: c.name, ok: ok, why: why });
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  }
+
+  console.log("=== 재실행 일치 검사의 역방향 시험 ===");
+  console.log("변조한 사본에서 미달(종료 코드 0 아님)이 떠야 통과다.");
+  console.log("");
+  for (const r of results) {
+    console.log("  [" + (r.ok ? "잡아냄" : "놓침") + "] " + r.name + " - " + r.why);
+  }
+  const n = results.filter(function (r) { return r.ok; }).length;
+  console.log("");
+  console.log(n + " / " + results.length + " 통과");
+  if (n !== results.length) process.exit(1);
+}
+
 function main() {
   const bad = [];
   const report = [];
@@ -177,4 +268,8 @@ function main() {
   console.log("\n재실행 일치 확인됨");
 }
 
-main();
+if (process.argv.indexOf("--selftest") !== -1) {
+  selftest();
+} else {
+  main();
+}

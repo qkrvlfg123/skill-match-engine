@@ -19,6 +19,8 @@ jobs:
         run: node test/selftest_mutations.js
       - name: 재실행 일치 + 예제 데이터 점검
         run: node verify_rerun.js
+      - name: 재실행 일치 검사 자체의 역방향 시험
+        run: node verify_rerun.js --selftest
       - name: 역방향 시험 (그 확인이 어긋남을 잡는지)
         run: node test/selftest_rerun.js
       - name: 데모 실행
