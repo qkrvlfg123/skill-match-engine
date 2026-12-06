@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 유닛 테스트
+        run: node test/scorer.test.js
+      - name: 역방향 시험 (규칙을 어긋나게 바꾸면 잡히는지)
+        run: node test/selftest_mutations.js
+      - name: 데모 실행
+        run: node examples/demo.js
