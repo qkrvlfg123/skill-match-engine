@@ -23,5 +23,9 @@ jobs:
         run: node verify_rerun.js --selftest
       - name: 역방향 시험 (그 확인이 어긋남을 잡는지)
         run: node test/selftest_rerun.js
+      - name: README 검증 표와 실제 출력 대조
+        run: node test/check_doc_numbers.js
+      - name: README 표 대조의 역방향 시험
+        run: node test/check_doc_numbers.js --selftest
       - name: 데모 실행
         run: node examples/demo.js
