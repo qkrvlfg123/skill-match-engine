@@ -5,8 +5,8 @@
    의존성·빌드 단계 없음. node 표준 모듈(fs·path·vm)만 사용.
 
    scorer.js 와 synonyms.js 는 브라우저용 파일이라 window 전역에
-   붙는다. 소스를 고치지 않고 돌리기 위해 vm 모듈로 window 를 갖춘
-   컨텍스트를 만들어 두 파일을 그 안에서 평가한다.
+   붙습니다. 소스를 고치지 않고 돌리기 위해 vm 모듈로 window 를 갖춘
+   컨텍스트를 만들어 두 파일을 그 안에서 평가합니다.
    (index.html 과 같은 순서로 synonyms.js 를 먼저 로드)
    ============================================================ */
 "use strict";
@@ -189,8 +189,8 @@ check("합계는 100 상한", S.scoreJob(pinnedProfile("sql docker airflow 사�
 group("(e) 경계 검사 — 영문 용어에 한글 조사가 붙는 경우");
 
 /* containsForm 은 경계를 "라틴 토큰을 이룰 수 없는 문자"로 판정하므로
-   한글 조사가 바로 붙은 표기도 인식한다. 자유 서술 이력서(PDF·DOCX 업로드)에서
-   흔한 형태이고, 공백 경계만 인정하던 과거 동작에서는 전부 미인식이었다. */
+   한글 조사가 바로 붙은 표기도 인식합니다. 자유 서술 이력서(PDF·DOCX 업로드)에서
+   흔한 형태이고, 공백 경계만 인정하던 과거 동작에서는 전부 미인식이었습니다. */
 
 check("SQL(조사 없음)", S.hasTerm(S.normalize("SQL"), "sql"), true);
 check("SQL로", S.hasTerm(S.normalize("SQL로 집계"), "sql"), true);
@@ -204,7 +204,7 @@ check("한글 표기도 그대로", S.hasTerm(S.normalize("파이썬과 함께")
 
 group("(e-2) 경계 검사 — 오탐이 생기지 않는지");
 
-/* 라틴 문자가 이어지는 경우는 다른 단어이므로 인식하지 않아야 한다 */
+/* 라틴 문자가 이어지는 경우는 다른 단어이므로 인식하지 않아야 합니다 */
 check("pythonic 은 python 아님", S.hasTerm(S.normalize("pythonic 코드"), "python"), false);
 check("mysqli 는 sql 아님", S.hasTerm(S.normalize("mysqli 사용"), "sql"), false);
 check("aid 는 ai 아님", S.hasTerm(S.normalize("aid 지원"), "ai"), false);
@@ -221,12 +221,12 @@ checkAtLeast("조사가 붙은 이력서 점수", freeResult.score, 90);
 
 /* ---------- (f) 가중치·동의어·추천 상승폭 ----------
    역방향 시험(test/selftest_mutations.js)에서 아래 여섯 가지를 일부러 바꿨을 때
-   테스트가 전부 통과해 버렸다. 그 빈틈을 메우려고 추가한 그룹. */
+   테스트가 전부 통과해 버렸습니다. 그 빈틈을 메우려고 추가한 그룹. */
 
 group("(f) 가중치 — 우대와 키워드의 비중이 다른지");
 
 var weightJob = { id: "weight", required: ["python"], preferred: ["docker"], keywords: ["git"] };
-/* hasResume 는 정규화 후 30자 넘는 본문에서만 참이므로 길이를 충분히 둔다 */
+/* hasResume 는 정규화 후 30자 넘는 본문에서만 참이므로 길이를 충분히 둡니다 */
 var prefProfile = S.buildProfile({
   resumeText: "데이터 분석 지원서입니다. python 을 주로 쓰고 docker 컨테이너로 환경을 구성했습니다"
 });
@@ -242,14 +242,14 @@ check("우대가 키워드보다 큰 비중",
 
 group("(f-2) 빈 항목과 입력 없음 처리");
 
-/* 우대·키워드가 비어 있는 공고는 그 항목을 충족한 것으로 본다(비중을 필수에 몰지 않음) */
+/* 우대·키워드가 비어 있는 공고는 그 항목을 충족한 것으로 봅니다(비중을 필수에 몰지 않음) */
 var reqOnlyJob = { id: "reqonly", required: ["python", "sql"], preferred: [], keywords: [] };
 var reqOnlyProfile = S.buildProfile({
   resumeText: "데이터 분석 지원서입니다. python 과 sql 을 업무에서 사용한 경험이 있습니다"
 });
 check("우대·키워드가 비면 필수만으로 100점", S.scoreJob(reqOnlyProfile, reqOnlyJob).score, 100);
 
-/* 반대로 입력이 없으면 항목이 비어 있어도 0점이어야 한다(점수를 만들어내지 않음) */
+/* 반대로 입력이 없으면 항목이 비어 있어도 0점이어야 합니다(점수를 만들어내지 않음) */
 var allEmptyJob = { id: "empty", required: [], preferred: [], keywords: [] };
 check("입력이 없으면 빈 공고에도 0점", S.scoreJob(S.buildProfile({}), allEmptyJob).score, 0);
 check("입력이 있으면 빈 공고는 100점",
@@ -264,7 +264,7 @@ check("동의어로도 필수 충족",
     resumeText: "데이터 분석 지원서입니다. 쿼리 작성과 파이썬 사용 경험이 있습니다"
   }),
     { id: "syn", required: ["python", "sql"], preferred: [], keywords: [] }).matchedRequired.length, 2);
-/* 사전에 없는 표기가 끼어들면 안 된다 */
+/* 사전에 없는 표기가 끼어들면 안 됩니다 */
 check("aid 는 sql 아님", S.hasTerm(S.normalize("aid 지원"), "sql"), false);
 check("pandas 는 sql 아님", S.hasTerm(S.normalize("pandas 사용"), "sql"), false);
 

@@ -3,16 +3,16 @@
 //     node verify_rerun.js
 //
 // 왜 두 번 돌리는지
-//     이 엔진에는 난수가 없다. 그래도 "같은 입력에 같은 결과"가 저절로 보장되지는 않는다.
+//     이 엔진에는 난수가 없습니다. 그래도 "같은 입력에 같은 결과"가 저절로 보장되지는 않습니다.
 //     객체 열거 순서, 로케일에 따라 달라지는 문자열 정렬, 작업 폴더 경로, 날짜가 결과에
-//     섞이면 실행마다 출력이 흔들린다. 그래서 두 번째 실행은 조건을 바꾼다 —
-//     복사한 임시 폴더에서 돌리고, TZ 와 LC_ALL·LANG 을 다른 값으로 둔다.
-//     한글 역량 이름을 정렬하는 코드가 들어오면 로케일 차이가 바로 드러난다.
+//     섞이면 실행마다 출력이 흔들립니다. 그래서 두 번째 실행은 조건을 바꿉니다 —
+//     복사한 임시 폴더에서 돌리고, TZ 와 LC_ALL·LANG 을 다른 값으로 둡니다.
+//     한글 역량 이름을 정렬하는 코드가 들어오면 로케일 차이가 바로 드러납니다.
 //
 // 덮지 못하는 범위
-//     Node 버전 차이는 비교하지 않는다(한 버전에서만 돌린다). 엔진이 맞는 점수를 내는지는
-//     test/scorer.test.js 가, 그 테스트가 무엇을 막는지는 test/selftest_mutations.js 가 본다.
-//     이 파일은 "같은 입력에 같은 출력"과 예제 데이터의 꼴만 본다.
+//     Node 버전 차이는 비교하지 않습니다(한 버전에서만 돌립니다). 엔진이 맞는 점수를 내는지는
+//     test/scorer.test.js 가, 그 테스트가 무엇을 막는지는 test/selftest_mutations.js 가 봅니다.
+//     이 파일은 "같은 입력에 같은 출력"과 예제 데이터의 꼴만 봅니다.
 
 const fs = require("fs");
 const os = require("os");
@@ -62,7 +62,7 @@ function runOnce(dir, script, env) {
   }
 }
 
-// 경로는 실행마다 다르므로 비교 전에 지운다. 지우고 나서도 남은 차이가 진짜 차이다.
+// 경로는 실행마다 다르므로 비교 전에 지웁니다. 지우고 나서도 남은 차이가 진짜 차입니다.
 function normalize(text, dir) {
   return text.split(dir).join("<DIR>").split("\r\n").join("\n");
 }
@@ -72,8 +72,8 @@ function sha256(file) {
 }
 
 // ── 예제 데이터 점검 ────────────────────────────────────────────────
-// 가상 데이터라는 전제가 지켜지는지와 결측이 없는지를 본다. 전제가 깨지면(실명 회사나
-// 연봉이 들어오면) 공개 저장소에 둘 수 없는 데이터가 된다.
+// 가상 데이터라는 전제가 지켜지는지와 결측이 없는지를 봅니다. 전제가 깨지면(실명 회사나
+// 연봉이 들어오면) 공개 저장소에 둘 수 없는 데이터가 됩니다.
 function checkSampleData(bad, report) {
   const file = path.join(ROOT, "examples", "sample_jobs.js");
   const text = fs.readFileSync(file, "utf8");
@@ -95,17 +95,17 @@ function checkSampleData(bad, report) {
   if (missing.length) bad.push("예제 공고에 빈 항목: " + missing.join(", "));
   else report.push("예제 공고 " + jobs.length + "건 - company·title·required·preferred·keywords 결측 없음");
 
-  // 연봉·보수 관련 필드가 없어야 한다(원본 사이트의 추정 연봉을 가져오지 않았다는 전제).
+  // 연봉·보수 관련 필드가 없어야 합니다(원본 사이트의 추정 연봉을 가져오지 않았다는 전제).
   const payKeys = jobs.flatMap((j) => Object.keys(j)).filter((k) => /salary|pay|연봉|보수/i.test(k));
   if (payKeys.length) bad.push("예제 공고에 보수 관련 필드가 있음: " + payKeys.join(", "));
   else report.push("예제 공고에 연봉·보수 필드 없음");
 
-  // 회사 이름이 모두 "가상 ...사" 꼴인지. 실명이 섞이면 가상 데이터라는 전제가 깨진다.
+  // 회사 이름이 모두 "가상 ...사" 꼴인지. 실명이 섞이면 가상 데이터라는 전제가 깨집니다.
   const notFictional = jobs.map((j) => j.company).filter((c) => !/^가상 /.test(c));
   if (notFictional.length) bad.push("가상 회사 꼴이 아닌 이름: " + notFictional.join(", "));
   else report.push("회사 이름 " + jobs.length + "건 전부 가상 표기");
 
-  // 같은 역량이 required 와 preferred 에 동시에 들어가면 가중치가 두 번 적용된다.
+  // 같은 역량이 required 와 preferred 에 동시에 들어가면 가중치가 두 번 적용됩니다.
   const dup = [];
   for (const j of jobs) {
     const req = new Set(j.required || []);
@@ -126,11 +126,11 @@ function requireFresh(file) {
 // ── 재실행 비교 ────────────────────────────────────────────────────
 // ------------------------------------------------------- 이 검사의 역방향 시험
 // 왜 필요한지: 이 검사가 '확인됨' 이라고 적는 것만 봐서는 판정이 실제로 작동하는지
-// 알 수 없다. 2026-12-06 에 파이썬 저장소 7개에서, 대조 도구가 두 번 똑같이 실패해도
-// 통과로 적히는 구멍이 드러났다. 이 파일은 그 구멍이 없지만(146행), 그 사실을 지키는
-// 시험이 없었다.
+// 알 수 없습니다. 2026-12-06 에 파이썬 저장소 7개에서, 대조 도구가 두 번 똑같이 실패해도
+// 통과로 적히는 구멍이 드러났습니다. 이 파일은 그 구멍이 없지만(146행), 그 사실을 지키는
+// 시험이 없었습니다.
 // 대조(변조하지 않은 상태가 통과하는지)는 CI 가 이미 verify_rerun.js 를 그냥 돌리므로
-// 그 실행이 맡는다. 여기서는 변조한 쪽만 돌린다.
+// 그 실행이 맡습니다. 여기서는 변조한 쪽만 돌립니다.
 
 function selftestCopy(dst) {
   const out = execFileSync("git", ["-C", ROOT, "ls-files"], { encoding: "utf8" });
