@@ -291,7 +291,7 @@ function main() {
 
   var wrong = rows.filter(function (r) { return r.expect !== r.got; });
   var caught = rows.filter(function (r) { return r.got === "잡힘"; }).length;
-  console.log("\n" + rows.length + "개 중 " + caught + "개를 테스트가 잡아냈다. 기대와 다른 사례 "
+  console.log("\n" + rows.length + "개 중 " + caught + "개를 테스트가 잡아냈습니다. 기대와 다른 사례 "
     + wrong.length + "개.");
   wrong.forEach(function (r) {
     console.log("  - " + r.id + " " + r.desc + ": 기대 " + r.expect + ", 관측 " + r.got);

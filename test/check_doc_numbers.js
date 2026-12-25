@@ -111,7 +111,7 @@ function selftest() {
   const base = require('child_process').spawnSync(process.execPath, [me],
     { cwd: ROOT, encoding: 'utf8' });
   if (base.status !== 0) {
-    console.log('기준 상태에서 이미 실패합니다. 시험이 뜻을 갖지 못한다');
+    console.log('기준 상태에서 이미 실패합니다. 시험이 뜻을 갖지 못합니다');
     console.log(base.stdout);
     return 1;
   }

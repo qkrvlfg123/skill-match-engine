@@ -138,7 +138,7 @@ function main() {
   });
 
   var caught = CASES.filter(function (c) { return c[5] === "잡힘"; }).length;
-  console.log("\n" + CASES.length + "개 중 " + caught + "개를 확인이 잡아낸다고 기대했다.");
+  console.log("\n" + CASES.length + "개 중 " + caught + "개를 확인이 잡아낸다고 기대했습니다.");
   if (deviations.length) {
     console.log("기대와 다른 사례: " + deviations.join(", "));
     process.exit(1);
